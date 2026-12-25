@@ -14,7 +14,6 @@ import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
@@ -58,7 +57,7 @@ data class Exercise(
     val id: String,
     val titleFa: String,
     val titleEn: String,
-    val discipline: String, // "بوکس", "موی‌تای", "بدنسازی"
+    val discipline: String,
     val muscle: String,
     val equipment: String,
     val setsLabel: String,
@@ -248,7 +247,8 @@ private fun playRingBellTone() {
                 val t = i.toDouble() / sampleRate
                 val env = kotlin.math.exp(-4.5 * t)
                 val wave = 0.65 * sin(2 * PI * 880.0 * t) + 0.35 * sin(2 * PI * 1320.0 * t)
-                pcm[i] = (wave * env * Short.MAX_VALUE).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
+                pcm[i] = (wave * env * Short.MAX_VALUE).toInt()
+                    .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt()).toShort()
             }
             val track = AudioTrack.Builder()
                 .setAudioAttributes(
@@ -284,7 +284,8 @@ private class AppStore(context: Context) {
     var weightKg by mutableStateOf(prefs.getFloat("weight", 74f))
     var goal by mutableStateOf(prefs.getString("goal", "قدرت و استقامت رزمی") ?: "قدرت و استقامت رزمی")
     var themeMode by mutableStateOf(
-        runCatching { ThemeMode.valueOf(prefs.getString("theme", "LIGHT") ?: "LIGHT") }.getOrDefault(ThemeMode.LIGHT)
+        runCatching { ThemeMode.valueOf(prefs.getString("theme", "LIGHT") ?: "LIGHT") }
+            .getOrDefault(ThemeMode.LIGHT)
     )
     var roundSec by mutableIntStateOf(prefs.getInt("round_sec", 180))
     var restSec by mutableIntStateOf(prefs.getInt("rest_sec", 60))
@@ -457,7 +458,11 @@ fun DanileFitRoot(speakCombo: (String) -> Unit) {
                     ) {
                         Column {
                             Text("DanileFit", fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, color = OrangeEnd)
-                            Text("موی‌تای • بوکس • بدنسازی", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f))
+                            Text(
+                                "موی‌تای • بوکس • بدنسازی",
+                                fontSize = 11.sp,
+                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+                            )
                         }
                         Surface(
                             color = OrangeStart.copy(alpha = 0.14f),
@@ -522,7 +527,11 @@ private fun ProgramScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("سلام ${store.userName} 👋", color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp)
                     Text("برنامه ترکیبی امروز", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                    Text("${store.totalRounds} راند رزمی × ${store.roundSec / 60} دقیقه + بدنسازی", color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp)
+                    Text(
+                        "${store.totalRounds} راند رزمی × ${store.roundSec / 60} دقیقه + بدنسازی",
+                        color = Color.White.copy(alpha = 0.9f),
+                        fontSize = 13.sp
+                    )
                     Button(
                         onClick = onStartTimer,
                         colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = OrangeEnd),
